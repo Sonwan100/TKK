@@ -1,0 +1,2362 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APQP Project Master Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --secondary-color: #6c757d;
+            --success-color: #198754;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #0dcaf0;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fb;
+            color: #333;
+        }
+        
+        /* Login Screen Styles */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .login-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            overflow: hidden;
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .login-header {
+            background: var(--primary-color);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .login-header h2 {
+            margin: 0;
+            font-weight: 600;
+        }
+        
+        .login-header p {
+            margin: 10px 0 0;
+            opacity: 0.9;
+        }
+        
+        .login-body {
+            padding: 40px 30px;
+        }
+        
+        .login-form {
+            margin-top: 20px;
+        }
+        
+        .login-logo {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 2rem;
+            color: var(--primary-color);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .main-app {
+            display: none;
+        }
+        
+        .navbar {
+            background-color: var(--primary-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .navbar-brand {
+            font-weight: 600;
+        }
+        
+        .main-container {
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+            border: none;
+        }
+        
+        .card-header {
+            background-color: #fff;
+            border-bottom: 1px solid #e9ecef;
+            font-weight: 600;
+            padding: 15px 20px;
+        }
+        
+        .nav-tabs {
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .nav-tabs .nav-link {
+            border: none;
+            color: var(--secondary-color);
+            font-weight: 500;
+            padding: 10px 20px;
+        }
+        
+        .nav-tabs .nav-link.active {
+            color: var(--primary-color);
+            background-color: transparent;
+            border-bottom: 3px solid var(--primary-color);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .table {
+            margin-bottom: 0;
+        }
+        
+        .table th {
+            background-color: #f8f9fa;
+            border-top: none;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .status-badge {
+            font-size: 0.8rem;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        
+        .gantt-container {
+            height: 400px;
+            overflow-x: auto;
+            position: relative;
+            background-color: #fff;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 10px;
+        }
+        
+        .gantt-row {
+            height: 40px;
+            position: relative;
+            border-bottom: 1px solid #f1f1f1;
+        }
+        
+        .gantt-bar {
+            position: absolute;
+            height: 30px;
+            top: 5px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            color: white;
+            font-size: 0.8rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .gantt-header {
+            display: flex;
+            height: 30px;
+            border-bottom: 2px solid #e9ecef;
+            margin-bottom: 10px;
+        }
+        
+        .gantt-header-month {
+            flex: 1;
+            text-align: center;
+            font-weight: 600;
+            color: var(--secondary-color);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .action-buttons button {
+            padding: 2px 8px;
+            font-size: 0.8rem;
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-box input {
+            padding-left: 35px;
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--secondary-color);
+        }
+        
+        .filter-section {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: var(--danger-color);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding-left: 30px;
+            margin-bottom: 20px;
+        }
+        
+        .timeline-item:before {
+            content: '';
+            position: absolute;
+            left: 9px;
+            top: 0;
+            height: 100%;
+            width: 2px;
+            background-color: #e9ecef;
+        }
+        
+        .timeline-item:last-child:before {
+            display: none;
+        }
+        
+        .timeline-dot {
+            position: absolute;
+            left: 0;
+            top: 5px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.7rem;
+        }
+        
+        .timeline-content {
+            background-color: white;
+            padding: 15px;
+            border-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .timeline-date {
+            font-size: 0.8rem;
+            color: var(--secondary-color);
+            margin-bottom: 5px;
+        }
+        
+        .timeline-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .modal-header {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .floating-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            cursor: pointer;
+            z-index: 1000;
+        }
+        
+        .floating-button:hover {
+            background-color: #0b5ed7;
+        }
+        
+        .stat-card {
+            text-align: center;
+            padding: 20px;
+            border-radius: 8px;
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: var(--secondary-color);
+            font-size: 0.9rem;
+        }
+        
+        .loader {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255,255,255,0.8);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background-color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+        
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 10px;
+            }
+            
+            .card {
+                margin-bottom: 15px;
+            }
+            
+            .table-responsive {
+                font-size: 0.85rem;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-container" id="loginScreen">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-logo">
+                    <i class="bi bi-kanban"></i>
+                </div>
+                <h2>APQP Dashboard</h2>
+                <p>Project Management System</p>
+            </div>
+            <div class="login-body">
+                <form id="loginForm">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">ชื่อผู้ใช้</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-person"></i>
+                            </span>
+                            <input type="text" class="form-control" id="username" placeholder="กรุณาป้อนชื่อของคุณ" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 py-2">
+                        <i class="bi bi-box-arrow-in-right"></i> เข้าสู่ระบบ
+                    </button>
+                </form>
+                <div class="text-center mt-3">
+                    <small class="text-muted">เพียงป้อนชื่อเพื่อเข้าใช้งาน</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div class="main-app" id="mainApp">
+        <!-- Loader -->
+        <div class="loader" id="loader">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="navbar navbar-expand-lg navbar-dark">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="#">
+                    <i class="bi bi-kanban"></i> APQP Project Master Dashboard
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#" id="dashboardTab">
+                                <i class="bi bi-speedometer2"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item position-relative">
+                            <a class="nav-link" href="#" id="notificationTab">
+                                <i class="bi bi-bell"></i> Notifications
+                                <span class="notification-badge" id="notificationCount">3</span>
+                            </a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                                <div class="user-info">
+                                    <div class="user-avatar" id="userAvatar">U</div>
+                                    <span id="displayUsername">User</span>
+                                </div>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="#" id="profileBtn">
+                                    <i class="bi bi-person"></i> โปรไฟล์
+                                </a></li>
+                                <li><a class="dropdown-item" href="#" id="settingsBtn">
+                                    <i class="bi bi-gear"></i> การตั้งค่า
+                                </a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="#" id="logoutBtn">
+                                    <i class="bi bi-box-arrow-right"></i> ออกจากระบบ
+                                </a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Container -->
+        <div class="main-container">
+            <!-- Statistics Cards -->
+            <div class="row mb-4">
+                <div class="col-md-3 col-sm-6">
+                    <div class="stat-card">
+                        <div class="stat-number text-primary" id="totalProjects">12</div>
+                        <div class="stat-label">Total Projects</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="stat-card">
+                        <div class="stat-number text-success" id="activeProjects">8</div>
+                        <div class="stat-label">Active Projects</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="stat-card">
+                        <div class="stat-number text-warning" id="pendingReviews">5</div>
+                        <div class="stat-label">Pending Reviews</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="stat-card">
+                        <div class="stat-number text-info" id="upcomingDeadlines">3</div>
+                        <div class="stat-label">Upcoming Deadlines</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">APQP Project Management</h5>
+                    <div class="search-box">
+                        <i class="bi bi-search"></i>
+                        <input type="text" class="form-control" id="searchInput" placeholder="Search projects...">
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Tabs Navigation -->
+                    <ul class="nav nav-tabs" id="mainTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="projectIntake-tab" data-bs-toggle="tab" data-bs-target="#projectIntake" type="button" role="tab">
+                                <i class="bi bi-file-earmark-text"></i> Project Intake & Pricing
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="masterPlan-tab" data-bs-toggle="tab" data-bs-target="#masterPlan" type="button" role="tab">
+                                <i class="bi bi-calendar3"></i> Master Plan & Process Design
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="communication-tab" data-bs-toggle="tab" data-bs-target="#communication" type="button" role="tab">
+                                <i class="bi bi-chat-dots"></i> Communication & Kick-off
+                            </button>
+                        </li>
+                    </ul>
+
+                    <!-- Tabs Content -->
+                    <div class="tab-content mt-3" id="mainTabsContent">
+                        <!-- Project Intake & Pricing Tab -->
+                        <div class="tab-pane fade show active" id="projectIntake" role="tabpanel">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6>Project Intake & Pricing Management</h6>
+                                <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addProjectModal">
+                                    <i class="bi bi-plus-circle"></i> Add New Project
+                                </button>
+                            </div>
+                            
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Project ID</th>
+                                            <th>Customer</th>
+                                            <th>RFQ Date</th>
+                                            <th>DWG Review</th>
+                                            <th>BOM Status</th>
+                                            <th>Cost Calculation</th>
+                                            <th>DFM/DFA Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="projectIntakeTableBody">
+                                        <!-- Table rows will be populated by JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Master Plan & Process Design Tab -->
+                        <div class="tab-pane fade" id="masterPlan" role="tabpanel">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6>Master Plan & Process Design</h6>
+                                <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addMasterPlanModal">
+                                    <i class="bi bi-plus-circle"></i> Add New Plan
+                                </button>
+                            </div>
+                            
+                            <div class="filter-section">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <label for="projectFilter" class="form-label">Filter by Project</label>
+                                        <select class="form-select" id="projectFilter">
+                                            <option value="">All Projects</option>
+                                            <option value="PRJ001">PRJ001 - Automotive Part A</option>
+                                            <option value="PRJ002">PRJ002 - Electronic Component B</option>
+                                            <option value="PRJ003">PRJ003 - Industrial Equipment C</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="phaseFilter" class="form-label">Filter by APQP Phase</label>
+                                        <select class="form-select" id="phaseFilter">
+                                            <option value="">All Phases</option>
+                                            <option value="phase1">Phase 1: Plan & Define</option>
+                                            <option value="phase2">Phase 2: Product Design</option>
+                                            <option value="phase3">Phase 3: Process Design</option>
+                                            <option value="phase4">Phase 4: Product Validation</option>
+                                            <option value="phase5">Phase 5: Production</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="ownerFilter" class="form-label">Filter by Owner</label>
+                                        <select class="form-select" id="ownerFilter">
+                                            <option value="">All Owners</option>
+                                            <option value="John Doe">John Doe</option>
+                                            <option value="Jane Smith">Jane Smith</option>
+                                            <option value="Mike Johnson">Mike Johnson</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <h6>Master Schedule (Gantt View)</h6>
+                                <div class="gantt-container" id="ganttChart">
+                                    <!-- Gantt chart will be populated by JavaScript -->
+                                </div>
+                            </div>
+                            
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Project ID</th>
+                                            <th>APQP Phase</th>
+                                            <th>Phase Gate Date</th>
+                                            <th>Process Detail</th>
+                                            <th>Required Resources</th>
+                                            <th>Responsible Owner</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="masterPlanTableBody">
+                                        <!-- Table rows will be populated by JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Communication & Kick-off Tab -->
+                        <div class="tab-pane fade" id="communication" role="tabpanel">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-header d-flex justify-content-between align-items-center">
+                                            <h6 class="mb-0">Kick-off Schedule</h6>
+                                            <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addKickoffModal">
+                                                <i class="bi bi-plus-circle"></i> Schedule Meeting
+                                            </button>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="table-responsive">
+                                                <table class="table table-sm">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Project</th>
+                                                            <th>Date</th>
+                                                            <th>Status</th>
+                                                            <th>Actions</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="kickoffTableBody">
+                                                        <!-- Table rows will be populated by JavaScript -->
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-header d-flex justify-content-between align-items-center">
+                                            <h6 class="mb-0">Recent Communications</h6>
+                                            <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addCommunicationModal">
+                                                <i class="bi bi-plus-circle"></i> Add Log
+                                            </button>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="timeline" id="communicationTimeline">
+                                                <!-- Timeline items will be populated by JavaScript -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="card mt-3">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <h6 class="mb-0">Decision Log</h6>
+                                    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addDecisionModal">
+                                        <i class="bi bi-plus-circle"></i> Add Decision
+                                    </button>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-sm">
+                                            <thead>
+                                                <tr>
+                                                    <th>Date</th>
+                                                    <th>Project</th>
+                                                    <th>Decision</th>
+                                                    <th>Impact</th>
+                                                    <th>Approved By</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="decisionTableBody">
+                                                <!-- Table rows will be populated by JavaScript -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating Action Button -->
+        <div class="floating-button" id="floatingButton">
+            <i class="bi bi-plus-lg"></i>
+        </div>
+    </div>
+
+    <!-- Add Project Modal -->
+    <div class="modal fade" id="addProjectModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Project</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addProjectForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="projectId" class="form-label">Project ID</label>
+                                <input type="text" class="form-control" id="projectId" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="customerName" class="form-label">Customer Name</label>
+                                <input type="text" class="form-control" id="customerName" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="rfqDate" class="form-label">RFQ Date</label>
+                                <input type="date" class="form-control" id="rfqDate" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="dwgStatus" class="form-label">DWG Review Status</label>
+                                <select class="form-select" id="dwgStatus" required>
+                                    <option value="">Select Status</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="in-progress">In Progress</option>
+                                    <option value="completed">Completed</option>
+                                    <option value="issues-found">Issues Found</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="bomStatus" class="form-label">BOM Status</label>
+                                <select class="form-select" id="bomStatus" required>
+                                    <option value="">Select Status</option>
+                                    <option value="not-started">Not Started</option>
+                                    <option value="in-progress">In Progress</option>
+                                    <option value="completed">Completed</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="costStatus" class="form-label">Cost Calculation Status</label>
+                                <select class="form-select" id="costStatus" required>
+                                    <option value="">Select Status</option>
+                                    <option value="not-started">Not Started</option>
+                                    <option value="in-progress">In Progress</option>
+                                    <option value="completed">Completed</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="dfmStatus" class="form-label">DFM/DFA Status</label>
+                            <select class="form-select" id="dfmStatus" required>
+                                <option value="">Select Status</option>
+                                <option value="not-started">Not Started</option>
+                                <option value="in-progress">In Progress</option>
+                                <option value="pass">Pass</option>
+                                <option value="needs-revision">Needs Revision</option>
+                                <option value="pending-approval">Pending Approval</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="projectNotes" class="form-label">Notes</label>
+                            <textarea class="form-control" id="projectNotes" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveProjectBtn">Save Project</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Master Plan Modal -->
+    <div class="modal fade" id="addMasterPlanModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Master Plan</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addMasterPlanForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="planProjectId" class="form-label">Project ID</label>
+                                <select class="form-select" id="planProjectId" required>
+                                    <option value="">Select Project</option>
+                                    <option value="PRJ001">PRJ001 - Automotive Part A</option>
+                                    <option value="PRJ002">PRJ002 - Electronic Component B</option>
+                                    <option value="PRJ003">PRJ003 - Industrial Equipment C</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="apqpPhase" class="form-label">APQP Phase</label>
+                                <select class="form-select" id="apqpPhase" required>
+                                    <option value="">Select Phase</option>
+                                    <option value="phase1">Phase 1: Plan & Define</option>
+                                    <option value="phase2">Phase 2: Product Design</option>
+                                    <option value="phase3">Phase 3: Process Design</option>
+                                    <option value="phase4">Phase 4: Product Validation</option>
+                                    <option value="phase5">Phase 5: Production</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="phaseGateDate" class="form-label">Phase Gate Date</label>
+                                <input type="date" class="form-control" id="phaseGateDate" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="responsibleOwner" class="form-label">Responsible Owner</label>
+                                <select class="form-select" id="responsibleOwner" required>
+                                    <option value="">Select Owner</option>
+                                    <option value="John Doe">John Doe</option>
+                                    <option value="Jane Smith">Jane Smith</option>
+                                    <option value="Mike Johnson">Mike Johnson</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="processDetail" class="form-label">Process Detail</label>
+                            <textarea class="form-control" id="processDetail" rows="3" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="requiredResources" class="form-label">Required Resources</label>
+                            <textarea class="form-control" id="requiredResources" rows="3" required></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveMasterPlanBtn">Save Plan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Kickoff Meeting Modal -->
+    <div class="modal fade" id="addKickoffModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Schedule Kick-off Meeting</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addKickoffForm">
+                        <div class="mb-3">
+                            <label for="kickoffProjectId" class="form-label">Project ID</label>
+                            <select class="form-select" id="kickoffProjectId" required>
+                                <option value="">Select Project</option>
+                                <option value="PRJ001">PRJ001 - Automotive Part A</option>
+                                <option value="PRJ002">PRJ002 - Electronic Component B</option>
+                                <option value="PRJ003">PRJ003 - Industrial Equipment C</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="kickoffDate" class="form-label">Meeting Date</label>
+                            <input type="datetime-local" class="form-control" id="kickoffDate" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="kickoffAgenda" class="form-label">Agenda</label>
+                            <textarea class="form-control" id="kickoffAgenda" rows="3" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="kickoffAttendees" class="form-label">Attendees</label>
+                            <input type="text" class="form-control" id="kickoffAttendees" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveKickoffBtn">Schedule Meeting</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Communication Log Modal -->
+    <div class="modal fade" id="addCommunicationModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Communication Log</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addCommunicationForm">
+                        <div class="mb-3">
+                            <label for="commProjectId" class="form-label">Project ID</label>
+                            <select class="form-select" id="commProjectId" required>
+                                <option value="">Select Project</option>
+                                <option value="PRJ001">PRJ001 - Automotive Part A</option>
+                                <option value="PRJ002">PRJ002 - Electronic Component B</option>
+                                <option value="PRJ003">PRJ003 - Industrial Equipment C</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="commDate" class="form-label">Date</label>
+                            <input type="datetime-local" class="form-control" id="commDate" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="commType" class="form-label">Communication Type</label>
+                            <select class="form-select" id="commType" required>
+                                <option value="">Select Type</option>
+                                <option value="meeting">Meeting</option>
+                                <option value="email">Email</option>
+                                <option value="phone">Phone Call</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="commWith" class="form-label">Communication With</label>
+                            <input type="text" class="form-control" id="commWith" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="commDetails" class="form-label">Details</label>
+                            <textarea class="form-control" id="commDetails" rows="3" required></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveCommunicationBtn">Save Log</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Decision Modal -->
+    <div class="modal fade" id="addDecisionModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Decision Log</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addDecisionForm">
+                        <div class="mb-3">
+                            <label for="decisionProjectId" class="form-label">Project ID</label>
+                            <select class="form-select" id="decisionProjectId" required>
+                                <option value="">Select Project</option>
+                                <option value="PRJ001">PRJ001 - Automotive Part A</option>
+                                <option value="PRJ002">PRJ002 - Electronic Component B</option>
+                                <option value="PRJ003">PRJ003 - Industrial Equipment C</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="decisionDate" class="form-label">Decision Date</label>
+                            <input type="date" class="form-control" id="decisionDate" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="decisionTitle" class="form-label">Decision Title</label>
+                            <input type="text" class="form-control" id="decisionTitle" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="decisionImpact" class="form-label">Impact</label>
+                            <select class="form-select" id="decisionImpact" required>
+                                <option value="">Select Impact</option>
+                                <option value="high">High</option>
+                                <option value="medium">Medium</option>
+                                <option value="low">Low</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="decisionDetails" class="form-label">Decision Details</label>
+                            <textarea class="form-control" id="decisionDetails" rows="3" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="approvedBy" class="form-label">Approved By</label>
+                            <input type="text" class="form-control" id="approvedBy" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveDecisionBtn">Save Decision</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Project Details Modal -->
+    <div class="modal fade" id="projectDetailsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Project Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="projectDetailsContent">
+                        <!-- Project details will be populated by JavaScript -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="editProjectBtn">Edit Project</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Sample data
+        let projects = [
+            {
+                id: "PRJ001",
+                customer: "Automotive Parts Co.",
+                rfqDate: "2023-05-15",
+                dwgStatus: "completed",
+                bomStatus: "in-progress",
+                costStatus: "completed",
+                dfmStatus: "needs-revision",
+                notes: "Customer requires special tolerance for critical dimensions."
+            },
+            {
+                id: "PRJ002",
+                customer: "Electronics Ltd.",
+                rfqDate: "2023-06-20",
+                dwgStatus: "in-progress",
+                bomStatus: "not-started",
+                costStatus: "in-progress",
+                dfmStatus: "not-started",
+                notes: "New material specification needs verification."
+            },
+            {
+                id: "PRJ003",
+                customer: "Industrial Equipment Inc.",
+                rfqDate: "2023-07-10",
+                dwgStatus: "completed",
+                bomStatus: "completed",
+                costStatus: "completed",
+                dfmStatus: "pending-approval",
+                notes: "Waiting for customer approval on DFM recommendations."
+            }
+        ];
+
+        let masterPlans = [
+            {
+                id: "MP001",
+                projectId: "PRJ001",
+                phase: "phase1",
+                phaseGateDate: "2023-08-15",
+                processDetail: "Initial process flow defined with machining, heat treatment, and assembly steps.",
+                requiredResources: "CNC Machine #3, Heat Treatment Oven, Assembly Station A",
+                owner: "John Doe"
+            },
+            {
+                id: "MP002",
+                projectId: "PRJ001",
+                phase: "phase2",
+                phaseGateDate: "2023-09-20",
+                processDetail: "Detailed process design with quality control checkpoints.",
+                requiredResources: "CMM Machine, Inspection Tools, Quality Engineer",
+                owner: "Jane Smith"
+            },
+            {
+                id: "MP003",
+                projectId: "PRJ002",
+                phase: "phase1",
+                phaseGateDate: "2023-08-30",
+                processDetail: "Initial process flow for electronic component manufacturing.",
+                requiredResources: "SMT Line, Testing Equipment, Clean Room",
+                owner: "Mike Johnson"
+            }
+        ];
+
+        let kickoffMeetings = [
+            {
+                id: "KO001",
+                projectId: "PRJ001",
+                date: "2023-08-01T09:00",
+                status: "scheduled",
+                agenda: "Project scope definition, timeline review, team assignments",
+                attendees: "John Doe, Jane Smith, Mike Johnson, Customer Rep"
+            },
+            {
+                id: "KO002",
+                projectId: "PRJ002",
+                date: "2023-08-15T14:00",
+                status: "completed",
+                agenda: "Technical requirements review, material specification discussion",
+                attendees: "Mike Johnson, Engineering Team, Customer Rep"
+            }
+        ];
+
+        let communications = [
+            {
+                id: "COMM001",
+                projectId: "PRJ001",
+                date: "2023-07-25T10:30",
+                type: "meeting",
+                with: "Customer Technical Team",
+                details: "Discussed tolerance requirements and material specifications."
+            },
+            {
+                id: "COMM002",
+                projectId: "PRJ002",
+                date: "2023-07-28T15:45",
+                type: "email",
+                with: "Supplier",
+                details: "Requested quotation for new electronic components."
+            }
+        ];
+
+        let decisions = [
+            {
+                id: "DEC001",
+                projectId: "PRJ001",
+                date: "2023-07-20",
+                title: "Tolerance Adjustment",
+                impact: "high",
+                details: "Approved tolerance adjustment for critical dimensions based on DFM analysis.",
+                approvedBy: "John Doe"
+            },
+            {
+                id: "DEC002",
+                projectId: "PRJ002",
+                date: "2023-07-26",
+                title: "Material Change",
+                impact: "medium",
+                details: "Changed material specification to improve product reliability.",
+                approvedBy: "Jane Smith"
+            }
+        ];
+
+        // Current user
+        let currentUser = null;
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is already logged in
+            checkLoginStatus();
+            
+            // Setup login form
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            
+            // Setup logout button
+            document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+            
+            // Load data from localStorage if available
+            loadDataFromStorage();
+            
+            // Render tables and charts
+            renderProjectIntakeTable();
+            renderMasterPlanTable();
+            renderKickoffTable();
+            renderCommunicationTimeline();
+            renderDecisionTable();
+            renderGanttChart();
+            
+            // Set up event listeners
+            setupEventListeners();
+            
+            // Update statistics
+            updateStatistics();
+        });
+
+        // Check login status
+        function checkLoginStatus() {
+            const savedUser = localStorage.getItem('apqpCurrentUser');
+            if (savedUser) {
+                currentUser = savedUser;
+                showMainApp();
+            } else {
+                showLoginScreen();
+            }
+        }
+
+        // Handle login
+        function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            
+            if (username) {
+                currentUser = username;
+                localStorage.setItem('apqpCurrentUser', username);
+                showMainApp();
+                showNotification(`ยินดีต้อนรับคุณ ${username}!`, 'success');
+            }
+        }
+
+        // Handle logout
+        function handleLogout(e) {
+            e.preventDefault();
+            currentUser = null;
+            localStorage.removeItem('apqpCurrentUser');
+            showLoginScreen();
+            showNotification('ออกจากระบบเรียบร้อยแล้ว', 'info');
+        }
+
+        // Show login screen
+        function showLoginScreen() {
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('mainApp').style.display = 'none';
+        }
+
+        // Show main app
+        function showMainApp() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+            
+            // Update user display
+            document.getElementById('displayUsername').textContent = currentUser;
+            document.getElementById('userAvatar').textContent = currentUser.charAt(0).toUpperCase();
+        }
+
+        // Load data from localStorage
+        function loadDataFromStorage() {
+            const storedProjects = localStorage.getItem('apqpProjects');
+            const storedMasterPlans = localStorage.getItem('apqpMasterPlans');
+            const storedKickoffMeetings = localStorage.getItem('apqpKickoffMeetings');
+            const storedCommunications = localStorage.getItem('apqpCommunications');
+            const storedDecisions = localStorage.getItem('apqpDecisions');
+            
+            if (storedProjects) projects = JSON.parse(storedProjects);
+            if (storedMasterPlans) masterPlans = JSON.parse(storedMasterPlans);
+            if (storedKickoffMeetings) kickoffMeetings = JSON.parse(storedKickoffMeetings);
+            if (storedCommunications) communications = JSON.parse(storedCommunications);
+            if (storedDecisions) decisions = JSON.parse(storedDecisions);
+        }
+
+        // Save data to localStorage
+        function saveDataToStorage() {
+            localStorage.setItem('apqpProjects', JSON.stringify(projects));
+            localStorage.setItem('apqpMasterPlans', JSON.stringify(masterPlans));
+            localStorage.setItem('apqpKickoffMeetings', JSON.stringify(kickoffMeetings));
+            localStorage.setItem('apqpCommunications', JSON.stringify(communications));
+            localStorage.setItem('apqpDecisions', JSON.stringify(decisions));
+        }
+
+        // Render Project Intake Table
+        function renderProjectIntakeTable() {
+            const tableBody = document.getElementById('projectIntakeTableBody');
+            tableBody.innerHTML = '';
+            
+            projects.forEach(project => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${project.id}</td>
+                    <td>${project.customer}</td>
+                    <td>${formatDate(project.rfqDate)}</td>
+                    <td>${getStatusBadge(project.dwgStatus)}</td>
+                    <td>${getStatusBadge(project.bomStatus)}</td>
+                    <td>${getStatusBadge(project.costStatus)}</td>
+                    <td>${getStatusBadge(project.dfmStatus)}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-sm btn-outline-primary" onclick="viewProjectDetails('${project.id}')">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="editProject('${project.id}')">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteProject('${project.id}')">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Render Master Plan Table
+        function renderMasterPlanTable() {
+            const tableBody = document.getElementById('masterPlanTableBody');
+            tableBody.innerHTML = '';
+            
+            masterPlans.forEach(plan => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${plan.projectId}</td>
+                    <td>${getPhaseLabel(plan.phase)}</td>
+                    <td>${formatDate(plan.phaseGateDate)}</td>
+                    <td>${plan.processDetail}</td>
+                    <td>${plan.requiredResources}</td>
+                    <td>${plan.owner}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-sm btn-outline-primary" onclick="viewMasterPlanDetails('${plan.id}')">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="editMasterPlan('${plan.id}')">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteMasterPlan('${plan.id}')">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Render Kickoff Table
+        function renderKickoffTable() {
+            const tableBody = document.getElementById('kickoffTableBody');
+            tableBody.innerHTML = '';
+            
+            kickoffMeetings.forEach(meeting => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${meeting.projectId}</td>
+                    <td>${formatDateTime(meeting.date)}</td>
+                    <td>${getStatusBadge(meeting.status)}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-sm btn-outline-primary" onclick="viewKickoffDetails('${meeting.id}')">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="editKickoff('${meeting.id}')">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Render Communication Timeline
+        function renderCommunicationTimeline() {
+            const timeline = document.getElementById('communicationTimeline');
+            timeline.innerHTML = '';
+            
+            communications.forEach(comm => {
+                const item = document.createElement('div');
+                item.className = 'timeline-item';
+                item.innerHTML = `
+                    <div class="timeline-dot">
+                        <i class="bi ${getCommunicationIcon(comm.type)}"></i>
+                    </div>
+                    <div class="timeline-content">
+                        <div class="timeline-date">${formatDateTime(comm.date)}</div>
+                        <div class="timeline-title">${comm.projectId} - ${comm.type.charAt(0).toUpperCase() + comm.type.slice(1)} with ${comm.with}</div>
+                        <div>${comm.details}</div>
+                    </div>
+                `;
+                timeline.appendChild(item);
+            });
+        }
+
+        // Render Decision Table
+        function renderDecisionTable() {
+            const tableBody = document.getElementById('decisionTableBody');
+            tableBody.innerHTML = '';
+            
+            decisions.forEach(decision => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${formatDate(decision.date)}</td>
+                    <td>${decision.projectId}</td>
+                    <td>${decision.title}</td>
+                    <td>${getImpactBadge(decision.impact)}</td>
+                    <td>${decision.approvedBy}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-sm btn-outline-primary" onclick="viewDecisionDetails('${decision.id}')">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="editDecision('${decision.id}')">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Render Gantt Chart
+        function renderGanttChart() {
+            const ganttContainer = document.getElementById('ganttChart');
+            ganttContainer.innerHTML = '';
+            
+            // Create header with months
+            const header = document.createElement('div');
+            header.className = 'gantt-header';
+            
+            // Get current and next 5 months
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            
+            for (let i = 0; i < 6; i++) {
+                const monthIndex = (currentMonth + i) % 12;
+                const year = currentYear + Math.floor((currentMonth + i) / 12);
+                const monthDiv = document.createElement('div');
+                monthDiv.className = 'gantt-header-month';
+                monthDiv.textContent = `${months[monthIndex]} ${year}`;
+                header.appendChild(monthDiv);
+            }
+            
+            ganttContainer.appendChild(header);
+            
+            // Create rows for each master plan
+            masterPlans.forEach(plan => {
+                const row = document.createElement('div');
+                row.className = 'gantt-row';
+                
+                // Calculate position and width based on dates
+                const phaseDate = new Date(plan.phaseGateDate);
+                const startDate = new Date(currentYear, currentMonth, 1);
+                const endDate = new Date(currentYear, currentMonth + 6, 0);
+                
+                // Calculate days from start
+                const daysFromStart = Math.floor((phaseDate - startDate) / (1000 * 60 * 60 * 24));
+                const totalDays = Math.floor((endDate - startDate) / (1000 * 60 * 60 * 24));
+                
+                // Calculate position as percentage
+                const position = (daysFromStart / totalDays) * 100;
+                
+                // Create bar
+                const bar = document.createElement('div');
+                bar.className = 'gantt-bar';
+                bar.style.left = `${position}%`;
+                bar.style.width = '10%';
+                bar.style.backgroundColor = getPhaseColor(plan.phase);
+                bar.textContent = `${plan.projectId} - ${getPhaseLabel(plan.phase)}`;
+                
+                row.appendChild(bar);
+                ganttContainer.appendChild(row);
+            });
+        }
+
+        // Setup Event Listeners
+        function setupEventListeners() {
+            // Save Project Button
+            document.getElementById('saveProjectBtn').addEventListener('click', function() {
+                const newProject = {
+                    id: document.getElementById('projectId').value,
+                    customer: document.getElementById('customerName').value,
+                    rfqDate: document.getElementById('rfqDate').value,
+                    dwgStatus: document.getElementById('dwgStatus').value,
+                    bomStatus: document.getElementById('bomStatus').value,
+                    costStatus: document.getElementById('costStatus').value,
+                    dfmStatus: document.getElementById('dfmStatus').value,
+                    notes: document.getElementById('projectNotes').value
+                };
+                
+                projects.push(newProject);
+                saveDataToStorage();
+                renderProjectIntakeTable();
+                updateStatistics();
+                
+                // Close modal and reset form
+                const modal = bootstrap.Modal.getInstance(document.getElementById('addProjectModal'));
+                modal.hide();
+                document.getElementById('addProjectForm').reset();
+                
+                // Show success message
+                showNotification('Project added successfully!', 'success');
+            });
+            
+            // Save Master Plan Button
+            document.getElementById('saveMasterPlanBtn').addEventListener('click', function() {
+                const newPlan = {
+                    id: `MP${String(masterPlans.length + 1).padStart(3, '0')}`,
+                    projectId: document.getElementById('planProjectId').value,
+                    phase: document.getElementById('apqpPhase').value,
+                    phaseGateDate: document.getElementById('phaseGateDate').value,
+                    processDetail: document.getElementById('processDetail').value,
+                    requiredResources: document.getElementById('requiredResources').value,
+                    owner: document.getElementById('responsibleOwner').value
+                };
+                
+                masterPlans.push(newPlan);
+                saveDataToStorage();
+                renderMasterPlanTable();
+                renderGanttChart();
+                
+                // Close modal and reset form
+                const modal = bootstrap.Modal.getInstance(document.getElementById('addMasterPlanModal'));
+                modal.hide();
+                document.getElementById('addMasterPlanForm').reset();
+                
+                // Show success message
+                showNotification('Master plan added successfully!', 'success');
+            });
+            
+            // Save Kickoff Button
+            document.getElementById('saveKickoffBtn').addEventListener('click', function() {
+                const newKickoff = {
+                    id: `KO${String(kickoffMeetings.length + 1).padStart(3, '0')}`,
+                    projectId: document.getElementById('kickoffProjectId').value,
+                    date: document.getElementById('kickoffDate').value,
+                    status: 'scheduled',
+                    agenda: document.getElementById('kickoffAgenda').value,
+                    attendees: document.getElementById('kickoffAttendees').value
+                };
+                
+                kickoffMeetings.push(newKickoff);
+                saveDataToStorage();
+                renderKickoffTable();
+                
+                // Close modal and reset form
+                const modal = bootstrap.Modal.getInstance(document.getElementById('addKickoffModal'));
+                modal.hide();
+                document.getElementById('addKickoffForm').reset();
+                
+                // Show success message
+                showNotification('Kick-off meeting scheduled successfully!', 'success');
+            });
+            
+            // Save Communication Button
+            document.getElementById('saveCommunicationBtn').addEventListener('click', function() {
+                const newComm = {
+                    id: `COMM${String(communications.length + 1).padStart(3, '0')}`,
+                    projectId: document.getElementById('commProjectId').value,
+                    date: document.getElementById('commDate').value,
+                    type: document.getElementById('commType').value,
+                    with: document.getElementById('commWith').value,
+                    details: document.getElementById('commDetails').value
+                };
+                
+                communications.push(newComm);
+                saveDataToStorage();
+                renderCommunicationTimeline();
+                
+                // Close modal and reset form
+                const modal = bootstrap.Modal.getInstance(document.getElementById('addCommunicationModal'));
+                modal.hide();
+                document.getElementById('addCommunicationForm').reset();
+                
+                // Show success message
+                showNotification('Communication log added successfully!', 'success');
+            });
+            
+            // Save Decision Button
+            document.getElementById('saveDecisionBtn').addEventListener('click', function() {
+                const newDecision = {
+                    id: `DEC${String(decisions.length + 1).padStart(3, '0')}`,
+                    projectId: document.getElementById('decisionProjectId').value,
+                    date: document.getElementById('decisionDate').value,
+                    title: document.getElementById('decisionTitle').value,
+                    impact: document.getElementById('decisionImpact').value,
+                    details: document.getElementById('decisionDetails').value,
+                    approvedBy: document.getElementById('approvedBy').value
+                };
+                
+                decisions.push(newDecision);
+                saveDataToStorage();
+                renderDecisionTable();
+                
+                // Close modal and reset form
+                const modal = bootstrap.Modal.getInstance(document.getElementById('addDecisionModal'));
+                modal.hide();
+                document.getElementById('addDecisionForm').reset();
+                
+                // Show success message
+                showNotification('Decision log added successfully!', 'success');
+            });
+            
+            // Floating Button Click
+            document.getElementById('floatingButton').addEventListener('click', function() {
+                // Determine which modal to open based on active tab
+                const activeTab = document.querySelector('.tab-pane.active').id;
+                
+                switch(activeTab) {
+                    case 'projectIntake':
+                        const projectModal = new bootstrap.Modal(document.getElementById('addProjectModal'));
+                        projectModal.show();
+                        break;
+                    case 'masterPlan':
+                        const planModal = new bootstrap.Modal(document.getElementById('addMasterPlanModal'));
+                        planModal.show();
+                        break;
+                    case 'communication':
+                        const commModal = new bootstrap.Modal(document.getElementById('addCommunicationModal'));
+                        commModal.show();
+                        break;
+                    default:
+                        const defaultModal = new bootstrap.Modal(document.getElementById('addProjectModal'));
+                        defaultModal.show();
+                }
+            });
+            
+            // Search Input
+            document.getElementById('searchInput').addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                
+                // Filter projects
+                const filteredProjects = projects.filter(project => 
+                    project.id.toLowerCase().includes(searchTerm) || 
+                    project.customer.toLowerCase().includes(searchTerm)
+                );
+                
+                // Re-render table with filtered results
+                const tableBody = document.getElementById('projectIntakeTableBody');
+                tableBody.innerHTML = '';
+                
+                filteredProjects.forEach(project => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${project.id}</td>
+                        <td>${project.customer}</td>
+                        <td>${formatDate(project.rfqDate)}</td>
+                        <td>${getStatusBadge(project.dwgStatus)}</td>
+                        <td>${getStatusBadge(project.bomStatus)}</td>
+                        <td>${getStatusBadge(project.costStatus)}</td>
+                        <td>${getStatusBadge(project.dfmStatus)}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-sm btn-outline-primary" onclick="viewProjectDetails('${project.id}')">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-secondary" onclick="editProject('${project.id}')">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteProject('${project.id}')">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            });
+            
+            // Filter dropdowns
+            document.getElementById('projectFilter').addEventListener('change', function() {
+                filterMasterPlans();
+            });
+            
+            document.getElementById('phaseFilter').addEventListener('change', function() {
+                filterMasterPlans();
+            });
+            
+            document.getElementById('ownerFilter').addEventListener('change', function() {
+                filterMasterPlans();
+            });
+        }
+
+        // Filter Master Plans
+        function filterMasterPlans() {
+            const projectFilter = document.getElementById('projectFilter').value;
+            const phaseFilter = document.getElementById('phaseFilter').value;
+            const ownerFilter = document.getElementById('ownerFilter').value;
+            
+            let filteredPlans = masterPlans;
+            
+            if (projectFilter) {
+                filteredPlans = filteredPlans.filter(plan => plan.projectId === projectFilter);
+            }
+            
+            if (phaseFilter) {
+                filteredPlans = filteredPlans.filter(plan => plan.phase === phaseFilter);
+            }
+            
+            if (ownerFilter) {
+                filteredPlans = filteredPlans.filter(plan => plan.owner === ownerFilter);
+            }
+            
+            // Re-render table with filtered results
+            const tableBody = document.getElementById('masterPlanTableBody');
+            tableBody.innerHTML = '';
+            
+            filteredPlans.forEach(plan => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${plan.projectId}</td>
+                    <td>${getPhaseLabel(plan.phase)}</td>
+                    <td>${formatDate(plan.phaseGateDate)}</td>
+                    <td>${plan.processDetail}</td>
+                    <td>${plan.requiredResources}</td>
+                    <td>${plan.owner}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-sm btn-outline-primary" onclick="viewMasterPlanDetails('${plan.id}')">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="editMasterPlan('${plan.id}')">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteMasterPlan('${plan.id}')">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // View Project Details
+        function viewProjectDetails(projectId) {
+            const project = projects.find(p => p.id === projectId);
+            if (!project) return;
+            
+            const content = document.getElementById('projectDetailsContent');
+            content.innerHTML = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Project Information</h6>
+                        <table class="table table-sm">
+                            <tr>
+                                <td><strong>Project ID:</strong></td>
+                                <td>${project.id}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Customer:</strong></td>
+                                <td>${project.customer}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>RFQ Date:</strong></td>
+                                <td>${formatDate(project.rfqDate)}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Status Information</h6>
+                        <table class="table table-sm">
+                            <tr>
+                                <td><strong>DWG Review:</strong></td>
+                                <td>${getStatusBadge(project.dwgStatus)}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>BOM Status:</strong></td>
+                                <td>${getStatusBadge(project.bomStatus)}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Cost Calculation:</strong></td>
+                                <td>${getStatusBadge(project.costStatus)}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>DFM/DFA Status:</strong></td>
+                                <td>${getStatusBadge(project.dfmStatus)}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <h6>Notes</h6>
+                    <p>${project.notes || 'No notes available.'}</p>
+                </div>
+            `;
+            
+            const modal = new bootstrap.Modal(document.getElementById('projectDetailsModal'));
+            modal.show();
+        }
+
+        // Edit Project
+        function editProject(projectId) {
+            const project = projects.find(p => p.id === projectId);
+            if (!project) return;
+            
+            // Populate form with project data
+            document.getElementById('projectId').value = project.id;
+            document.getElementById('customerName').value = project.customer;
+            document.getElementById('rfqDate').value = project.rfqDate;
+            document.getElementById('dwgStatus').value = project.dwgStatus;
+            document.getElementById('bomStatus').value = project.bomStatus;
+            document.getElementById('costStatus').value = project.costStatus;
+            document.getElementById('dfmStatus').value = project.dfmStatus;
+            document.getElementById('projectNotes').value = project.notes;
+            
+            // Change button text to indicate update
+            document.getElementById('saveProjectBtn').textContent = 'Update Project';
+            
+            // Add update functionality
+            document.getElementById('saveProjectBtn').onclick = function() {
+                // Update project in array
+                const index = projects.findIndex(p => p.id === projectId);
+                if (index !== -1) {
+                    projects[index] = {
+                        id: document.getElementById('projectId').value,
+                        customer: document.getElementById('customerName').value,
+                        rfqDate: document.getElementById('rfqDate').value,
+                        dwgStatus: document.getElementById('dwgStatus').value,
+                        bomStatus: document.getElementById('bomStatus').value,
+                        costStatus: document.getElementById('costStatus').value,
+                        dfmStatus: document.getElementById('dfmStatus').value,
+                        notes: document.getElementById('projectNotes').value
+                    };
+                    
+                    saveDataToStorage();
+                    renderProjectIntakeTable();
+                    updateStatistics();
+                    
+                    // Close modal and reset form
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('addProjectModal'));
+                    modal.hide();
+                    document.getElementById('addProjectForm').reset();
+                    
+                    // Reset button text and onclick
+                    document.getElementById('saveProjectBtn').textContent = 'Save Project';
+                    document.getElementById('saveProjectBtn').onclick = null;
+                    
+                    // Show success message
+                    showNotification('Project updated successfully!', 'success');
+                }
+            };
+            
+            // Show modal
+            const modal = new bootstrap.Modal(document.getElementById('addProjectModal'));
+            modal.show();
+        }
+
+        // Delete Project
+        function deleteProject(projectId) {
+            if (confirm('Are you sure you want to delete this project?')) {
+                projects = projects.filter(p => p.id !== projectId);
+                saveDataToStorage();
+                renderProjectIntakeTable();
+                updateStatistics();
+                
+                // Show success message
+                showNotification('Project deleted successfully!', 'success');
+            }
+        }
+
+        // View Master Plan Details
+        function viewMasterPlanDetails(planId) {
+            const plan = masterPlans.find(p => p.id === planId);
+            if (!plan) return;
+            
+            const content = document.getElementById('projectDetailsContent');
+            content.innerHTML = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Plan Information</h6>
+                        <table class="table table-sm">
+                            <tr>
+                                <td><strong>Plan ID:</strong></td>
+                                <td>${plan.id}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Project ID:</strong></td>
+                                <td>${plan.projectId}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>APQP Phase:</strong></td>
+                                <td>${getPhaseLabel(plan.phase)}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Phase Gate Date:</strong></td>
+                                <td>${formatDate(plan.phaseGateDate)}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Responsible Owner:</strong></td>
+                                <td>${plan.owner}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Process Details</h6>
+                        <p>${plan.processDetail}</p>
+                        <h6>Required Resources</h6>
+                        <p>${plan.requiredResources}</p>
+                    </div>
+                </div>
+            `;
+            
+            const modal = new bootstrap.Modal(document.getElementById('projectDetailsModal'));
+            modal.show();
+        }
+
+        // Edit Master Plan
+        function editMasterPlan(planId) {
+            const plan = masterPlans.find(p => p.id === planId);
+            if (!plan) return;
+            
+            // Populate form with plan data
+            document.getElementById('planProjectId').value = plan.projectId;
+            document.getElementById('apqpPhase').value = plan.phase;
+            document.getElementById('phaseGateDate').value = plan.phaseGateDate;
+            document.getElementById('processDetail').value = plan.processDetail;
+            document.getElementById('requiredResources').value = plan.requiredResources;
+            document.getElementById('responsibleOwner').value = plan.owner;
+            
+            // Change button text to indicate update
+            document.getElementById('saveMasterPlanBtn').textContent = 'Update Plan';
+            
+            // Add update functionality
+            document.getElementById('saveMasterPlanBtn').onclick = function() {
+                // Update plan in array
+                const index = masterPlans.findIndex(p => p.id === planId);
+                if (index !== -1) {
+                    masterPlans[index] = {
+                        id: plan.id,
+                        projectId: document.getElementById('planProjectId').value,
+                        phase: document.getElementById('apqpPhase').value,
+                        phaseGateDate: document.getElementById('phaseGateDate').value,
+                        processDetail: document.getElementById('processDetail').value,
+                        requiredResources: document.getElementById('requiredResources').value,
+                        owner: document.getElementById('responsibleOwner').value
+                    };
+                    
+                    saveDataToStorage();
+                    renderMasterPlanTable();
+                    renderGanttChart();
+                    
+                    // Close modal and reset form
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('addMasterPlanModal'));
+                    modal.hide();
+                    document.getElementById('addMasterPlanForm').reset();
+                    
+                    // Reset button text and onclick
+                    document.getElementById('saveMasterPlanBtn').textContent = 'Save Plan';
+                    document.getElementById('saveMasterPlanBtn').onclick = null;
+                    
+                    // Show success message
+                    showNotification('Master plan updated successfully!', 'success');
+                }
+            };
+            
+            // Show modal
+            const modal = new bootstrap.Modal(document.getElementById('addMasterPlanModal'));
+            modal.show();
+        }
+
+        // Delete Master Plan
+        function deleteMasterPlan(planId) {
+            if (confirm('Are you sure you want to delete this master plan?')) {
+                masterPlans = masterPlans.filter(p => p.id !== planId);
+                saveDataToStorage();
+                renderMasterPlanTable();
+                renderGanttChart();
+                
+                // Show success message
+                showNotification('Master plan deleted successfully!', 'success');
+            }
+        }
+
+        // View Kickoff Details
+        function viewKickoffDetails(kickoffId) {
+            const kickoff = kickoffMeetings.find(k => k.id === kickoffId);
+            if (!kickoff) return;
+            
+            const content = document.getElementById('projectDetailsContent');
+            content.innerHTML = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Meeting Information</h6>
+                        <table class="table table-sm">
+                            <tr>
+                                <td><strong>Meeting ID:</strong></td>
+                                <td>${kickoff.id}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Project ID:</strong></td>
+                                <td>${kickoff.projectId}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Date & Time:</strong></td>
+                                <td>${formatDateTime(kickoff.date)}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Status:</strong></td>
+                                <td>${getStatusBadge(kickoff.status)}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Meeting Details</h6>
+                        <p><strong>Agenda:</strong> ${kickoff.agenda}</p>
+                        <p><strong>Attendees:</strong> ${kickoff.attendees}</p>
+                    </div>
+                </div>
+            `;
+            
+            const modal = new bootstrap.Modal(document.getElementById('projectDetailsModal'));
+            modal.show();
+        }
+
+        // Edit Kickoff
+        function editKickoff(kickoffId) {
+            const kickoff = kickoffMeetings.find(k => k.id === kickoffId);
+            if (!kickoff) return;
+            
+            // Populate form with kickoff data
+            document.getElementById('kickoffProjectId').value = kickoff.projectId;
+            document.getElementById('kickoffDate').value = kickoff.date;
+            document.getElementById('kickoffAgenda').value = kickoff.agenda;
+            document.getElementById('kickoffAttendees').value = kickoff.attendees;
+            
+            // Change button text to indicate update
+            document.getElementById('saveKickoffBtn').textContent = 'Update Meeting';
+            
+            // Add update functionality
+            document.getElementById('saveKickoffBtn').onclick = function() {
+                // Update kickoff in array
+                const index = kickoffMeetings.findIndex(k => k.id === kickoffId);
+                if (index !== -1) {
+                    kickoffMeetings[index] = {
+                        id: kickoff.id,
+                        projectId: document.getElementById('kickoffProjectId').value,
+                        date: document.getElementById('kickoffDate').value,
+                        status: kickoff.status,
+                        agenda: document.getElementById('kickoffAgenda').value,
+                        attendees: document.getElementById('kickoffAttendees').value
+                    };
+                    
+                    saveDataToStorage();
+                    renderKickoffTable();
+                    
+                    // Close modal and reset form
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('addKickoffModal'));
+                    modal.hide();
+                    document.getElementById('addKickoffForm').reset();
+                    
+                    // Reset button text and onclick
+                    document.getElementById('saveKickoffBtn').textContent = 'Schedule Meeting';
+                    document.getElementById('saveKickoffBtn').onclick = null;
+                    
+                    // Show success message
+                    showNotification('Kick-off meeting updated successfully!', 'success');
+                }
+            };
+            
+            // Show modal
+            const modal = new bootstrap.Modal(document.getElementById('addKickoffModal'));
+            modal.show();
+        }
+
+        // View Decision Details
+        function viewDecisionDetails(decisionId) {
+            const decision = decisions.find(d => d.id === decisionId);
+            if (!decision) return;
+            
+            const content = document.getElementById('projectDetailsContent');
+            content.innerHTML = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Decision Information</h6>
+                        <table class="table table-sm">
+                            <tr>
+                                <td><strong>Decision ID:</strong></td>
+                                <td>${decision.id}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Project ID:</strong></td>
+                                <td>${decision.projectId}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Date:</strong></td>
+                                <td>${formatDate(decision.date)}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Title:</strong></td>
+                                <td>${decision.title}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Impact:</strong></td>
+                                <td>${getImpactBadge(decision.impact)}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Approved By:</strong></td>
+                                <td>${decision.approvedBy}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Decision Details</h6>
+                        <p>${decision.details}</p>
+                    </div>
+                </div>
+            `;
+            
+            const modal = new bootstrap.Modal(document.getElementById('projectDetailsModal'));
+            modal.show();
+        }
+
+        // Edit Decision
+        function editDecision(decisionId) {
+            const decision = decisions.find(d => d.id === decisionId);
+            if (!decision) return;
+            
+            // Populate form with decision data
+            document.getElementById('decisionProjectId').value = decision.projectId;
+            document.getElementById('decisionDate').value = decision.date;
+            document.getElementById('decisionTitle').value = decision.title;
+            document.getElementById('decisionImpact').value = decision.impact;
+            document.getElementById('decisionDetails').value = decision.details;
+            document.getElementById('approvedBy').value = decision.approvedBy;
+            
+            // Change button text to indicate update
+            document.getElementById('saveDecisionBtn').textContent = 'Update Decision';
+            
+            // Add update functionality
+            document.getElementById('saveDecisionBtn').onclick = function() {
+                // Update decision in array
+                const index = decisions.findIndex(d => d.id === decisionId);
+                if (index !== -1) {
+                    decisions[index] = {
+                        id: decision.id,
+                        projectId: document.getElementById('decisionProjectId').value,
+                        date: document.getElementById('decisionDate').value,
+                        title: document.getElementById('decisionTitle').value,
+                        impact: document.getElementById('decisionImpact').value,
+                        details: document.getElementById('decisionDetails').value,
+                        approvedBy: document.getElementById('approvedBy').value
+                    };
+                    
+                    saveDataToStorage();
+                    renderDecisionTable();
+                    
+                    // Close modal and reset form
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('addDecisionModal'));
+                    modal.hide();
+                    document.getElementById('addDecisionForm').reset();
+                    
+                    // Reset button text and onclick
+                    document.getElementById('saveDecisionBtn').textContent = 'Save Decision';
+                    document.getElementById('saveDecisionBtn').onclick = null;
+                    
+                    // Show success message
+                    showNotification('Decision updated successfully!', 'success');
+                }
+            };
+            
+            // Show modal
+            const modal = new bootstrap.Modal(document.getElementById('addDecisionModal'));
+            modal.show();
+        }
+
+        // Update Statistics
+        function updateStatistics() {
+            document.getElementById('totalProjects').textContent = projects.length;
+            
+            const activeProjects = projects.filter(p => 
+                p.dwgStatus !== 'completed' || 
+                p.bomStatus !== 'completed' || 
+                p.costStatus !== 'completed' || 
+                p.dfmStatus !== 'pass'
+            ).length;
+            
+            document.getElementById('activeProjects').textContent = activeProjects;
+            
+            const pendingReviews = projects.filter(p => 
+                p.dwgStatus === 'in-progress' || 
+                p.dfmStatus === 'needs-revision' || 
+                p.dfmStatus === 'pending-approval'
+            ).length;
+            
+            document.getElementById('pendingReviews').textContent = pendingReviews;
+            
+            // Calculate upcoming deadlines (within 30 days)
+            const today = new Date();
+            const thirtyDaysFromNow = new Date();
+            thirtyDaysFromNow.setDate(today.getDate() + 30);
+            
+            const upcomingDeadlines = masterPlans.filter(plan => {
+                const phaseDate = new Date(plan.phaseGateDate);
+                return phaseDate >= today && phaseDate <= thirtyDaysFromNow;
+            }).length;
+            
+            document.getElementById('upcomingDeadlines').textContent = upcomingDeadlines;
+        }
+
+        // Show Notification
+        function showNotification(message, type) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            notification.style.top = '20px';
+            notification.style.right = '20px';
+            notification.style.zIndex = '9999';
+            notification.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            `;
+            
+            // Add to document
+            document.body.appendChild(notification);
+            
+            // Auto remove after 3 seconds
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Helper Functions
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString(undefined, options);
+        }
+
+        function formatDateTime(dateTimeString) {
+            const options = { 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            return new Date(dateTimeString).toLocaleString(undefined, options);
+        }
+
+        function getStatusBadge(status) {
+            let badgeClass = '';
+            let statusText = '';
+            
+            switch(status) {
+                case 'not-started':
+                    badgeClass = 'bg-secondary';
+                    statusText = 'Not Started';
+                    break;
+                case 'pending':
+                    badgeClass = 'bg-warning';
+                    statusText = 'Pending';
+                    break;
+                case 'in-progress':
+                    badgeClass = 'bg-info';
+                    statusText = 'In Progress';
+                    break;
+                case 'completed':
+                    badgeClass = 'bg-success';
+                    statusText = 'Completed';
+                    break;
+                case 'pass':
+                    badgeClass = 'bg-success';
+                    statusText = 'Pass';
+                    break;
+                case 'needs-revision':
+                    badgeClass = 'bg-danger';
+                    statusText = 'Needs Revision';
+                    break;
+                case 'issues-found':
+                    badgeClass = 'bg-danger';
+                    statusText = 'Issues Found';
+                    break;
+                case 'pending-approval':
+                    badgeClass = 'bg-warning';
+                    statusText = 'Pending Approval';
+                    break;
+                case 'scheduled':
+                    badgeClass = 'bg-info';
+                    statusText = 'Scheduled';
+                    break;
+                default:
+                    badgeClass = 'bg-secondary';
+                    statusText = status;
+            }
+            
+            return `<span class="badge ${badgeClass} status-badge">${statusText}</span>`;
+        }
+
+        function getImpactBadge(impact) {
+            let badgeClass = '';
+            
+            switch(impact) {
+                case 'high':
+                    badgeClass = 'bg-danger';
+                    break;
+                case 'medium':
+                    badgeClass = 'bg-warning';
+                    break;
+                case 'low':
+                    badgeClass = 'bg-success';
+                    break;
+                default:
+                    badgeClass = 'bg-secondary';
+            }
+            
+            return `<span class="badge ${badgeClass} status-badge">${impact.charAt(0).toUpperCase() + impact.slice(1)}</span>`;
+        }
+
+        function getPhaseLabel(phase) {
+            switch(phase) {
+                case 'phase1':
+                    return 'Phase 1: Plan & Define';
+                case 'phase2':
+                    return 'Phase 2: Product Design';
+                case 'phase3':
+                    return 'Phase 3: Process Design';
+                case 'phase4':
+                    return 'Phase 4: Product Validation';
+                case 'phase5':
+                    return 'Phase 5: Production';
+                default:
+                    return phase;
+            }
+        }
+
+        function getPhaseColor(phase) {
+            switch(phase) {
+                case 'phase1':
+                    return '#0d6efd'; // Primary
+                case 'phase2':
+                    return '#198754'; // Success
+                case 'phase3':
+                    return '#fd7e14'; // Warning
+                case 'phase4':
+                    return '#6f42c1'; // Purple
+                case 'phase5':
+                    return '#20c997'; // Teal
+                default:
+                    return '#6c757d'; // Secondary
+            }
+        }
+
+        function getCommunicationIcon(type) {
+            switch(type) {
+                case 'meeting':
+                    return 'bi-people';
+                case 'email':
+                    return 'bi-envelope';
+                case 'phone':
+                    return 'bi-telephone';
+                default:
+                    return 'bi-chat-dots';
+            }
+        }
+    </script>
+</body>
+</html>
